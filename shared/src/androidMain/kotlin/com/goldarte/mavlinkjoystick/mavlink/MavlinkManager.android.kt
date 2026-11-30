@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
@@ -54,7 +55,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * available Wi-Fi network and the whole transport is rebuilt whenever that network changes.
  */
 class MavlinkManagerAndroid internal constructor(
-    context: Context?,
+    private val context: Context?,
     appSettings: AppSettings,
     private val networkBinder: NetworkBinder = AndroidNetworkBinder(context),
 ) : BaseMavlinkManager(appSettings) {
@@ -73,6 +74,7 @@ class MavlinkManagerAndroid internal constructor(
     private var wifiNetwork: WifiNetwork? = null
     private var broadcastAddress: InetAddress? = null
     private var networkListener: NetworkBinder.Listener? = null
+    private var permissionJob: Job? = null
     private var retryJob: Job? = null
 
     /**
@@ -92,9 +94,16 @@ class MavlinkManagerAndroid internal constructor(
         listener.attached = attached
         networkListener = attached
 
-        scope.launch(networkDispatcher) {
-            synchronized(this@MavlinkManagerAndroid) {
-                if (running.get() && networkListener === attached && socket == null) restartTransport()
+        val permissionChanges = if (context == null) flowOf(true) else LocalNetworkPermission.accessGranted
+        permissionJob = scope.launch(networkDispatcher) {
+            permissionChanges.collect {
+                synchronized(this@MavlinkManagerAndroid) {
+                    if (isActive && running.get() && networkListener === attached &&
+                        (socket == null || !hasLocalNetworkAccess())
+                    ) {
+                        restartTransport()
+                    }
+                }
             }
         }
     }
@@ -140,6 +149,8 @@ class MavlinkManagerAndroid internal constructor(
     @Synchronized
     override fun stop() {
         running.set(false)
+        permissionJob?.cancel()
+        permissionJob = null
         networkListener?.let { networkBinder.detachListener(it) }
         networkListener = null
         wifiNetwork = null
@@ -165,10 +176,11 @@ class MavlinkManagerAndroid internal constructor(
         closeTransport()
         resetDiscovery()
         lastListenAddress = null
+        if (!hasLocalNetworkAccess()) return
+
         updateTargetAddress()
         if (bindNetwork() == null) {
-            // No usable Wi-Fi (yet) or the socket could not be created. Retry so the link comes up
-            // even when the network callback never fires for an already connected access point.
+            // Some Wi-Fi changes do not trigger a network callback.
             Log.w("MavlinkManager", "No usable Wi-Fi network; retrying MAVLink transport")
             retryJob = scope.launch {
                 delay(RETRY_DELAY_MS.milliseconds)
@@ -182,6 +194,8 @@ class MavlinkManagerAndroid internal constructor(
         startSendLoop(transport)
         startReceiveLoop(transport)
     }
+
+    private fun hasLocalNetworkAccess(): Boolean = context?.hasMavlinkLocalNetworkAccess() ?: true
 
     /**
      * Opens the UDP socket on the best usable Wi-Fi network and publishes it as the current

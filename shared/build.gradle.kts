@@ -13,6 +13,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+dependencies {
+    "androidRuntimeClasspath"(libs.compose.uiTooling)
+}
+
 compose {
     resources {
         packageOfResClass = "com.goldarte.mavlinkjoystick.shared"
