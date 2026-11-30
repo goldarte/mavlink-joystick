@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Code
@@ -225,6 +227,7 @@ private fun SettingsSidebar(
             .fillMaxHeight()
             .background(SurfaceColor)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .verticalScroll(rememberScrollState())
             .padding(top = 12.dp),
     ) {
 
@@ -284,22 +287,14 @@ private fun SettingsSidebar(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        Text(
-            text = "(c) 2026\nArthur Golubtsov\nEugene Molotkov",
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            color = FooterColor,
-            fontFamily = FontFamily.Monospace,
-            style = MaterialTheme.typography.bodySmall,
-        )
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
                     uriHandler.openUri("https://goldarte.github.io/mavlink-joystick/privacy.html")
                 }
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = 16.dp)
+                .padding(top = 16.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -324,7 +319,7 @@ private fun SettingsSidebar(
                     start = 16.dp,
                     end = 16.dp,
                     top = 4.dp,
-                    bottom = 16.dp,
+                    bottom = 10.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -343,6 +338,16 @@ private fun SettingsSidebar(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+
+        Text(
+            text = "(c) 2026\nArthur Golubtsov\nEugene Molotkov",
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            color = FooterColor,
+            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.bodySmall,
+        )
+
     }
 }
 
