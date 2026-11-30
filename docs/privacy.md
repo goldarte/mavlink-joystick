@@ -18,7 +18,7 @@ title: mavlink-joystick
 
 ## Обращения
 
-По вопросам конфиденциальности и удаления данных из обращений пишите на hammerworkstudio@gmail.com. Если вы пишете нам, мы используем ваш адрес и содержание письма для ответа и обработки обращения.
+По вопросам конфиденциальности и удаления данных из обращений пишите на hammerworkstudio@gmail.com. Если вы пишете нам, мы используем ваш адрес и содержание письма для ответа и обработки обращения. Мы храним переписку до закрытия обращения, после чего удаляем её.
 
 ---
 
@@ -38,4 +38,4 @@ Connection and interface settings are stored on your phone until you clear the a
 
 ## Contact
 
-For privacy questions or to request deletion of data you provided when contacting us, email hammerworkstudio@gmail.com. If you email us, we use your email address and the contents of your message to respond and handle your request.
+For privacy questions or to request deletion of data you provided when contacting us, email hammerworkstudio@gmail.com. If you email us, we use your email address and the contents of your message to respond and handle your request. We keep our correspondence with you until we close your support request, then delete it.
