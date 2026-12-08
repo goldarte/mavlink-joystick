@@ -7,11 +7,9 @@ package com.goldarte.mavlinkjoystick.ui.settings.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,9 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,8 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,7 +51,6 @@ private val SurfaceColor = Color(0xFF1E1E1E)
 private val DividerColor = Color(0x33FFFFFF)
 private val ActiveColor = Color(0xFFFF5C8D)
 private val InactiveColor = Color(0xFFAAAAAA)
-private val FooterColor = Color(0xFF666666)
 
 @Composable
 fun SettingsScreen(
@@ -60,7 +58,75 @@ fun SettingsScreen(
     vm: SettingsViewModel = koinViewModel()
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
+    SettingsScreenLayout(
+        selectedTab = state.selectedTab,
+        onTabSelected = vm::onTabSelected,
+        goBack = goBack,
+    ) {
+        when (state.selectedTab) {
+            SettingsScreenState.SettingsTab.Connection -> {
+                ConnectionSettingsScreen(
+                    state = state.connectionSettingsState,
+                    onAutodetectCheckboxClicked = vm::onAutodetectCheckboxClicked,
+                    onListenPortChanged = vm::onListenPortChanged,
+                    onHostChanged = vm::onHostChanged,
+                    onTargetPortChanged = vm::onTargetPortChanged,
+                    onDroneSystemIdChanged = vm::onDroneSystemIdChanged,
+                    onDroneComponentIdChanged = vm::onDroneComponentIdChanged,
+                    onSaveClick = vm::onSaveConnectionSettingsClicked,
+                )
+            }
+
+            SettingsScreenState.SettingsTab.SticksSize -> {
+                StickSizeSettingsScreen(
+                    state = state.stickSizeState,
+                    onLeftStickFactorChanged = vm::onLeftStickFactorChanged,
+                    onLeftStickFactorDragEnded = vm::onLeftStickFactorDragEnded,
+                    onRightStickFactorChanged = vm::onRightStickFactorChanged,
+                    onRightStickFactorDragEnded = vm::onRightStickFactorDragEnded
+                )
+            }
+
+            SettingsScreenState.SettingsTab.SticksAppearance -> {
+                StickAppearanceSettingsScreen(
+                    state = state.stickAppearanceState,
+                    onShowCircularAreaChange = vm::onShowCircularAreaChange,
+                    onShowSquareAreaChange = vm::onShowSquareAreaChange,
+                    onShowCircleBoundariesChange = vm::onShowCircleBoundariesChange,
+                    onKnobColorChange = vm::onKnobColorChange
+                )
+            }
+
+            SettingsScreenState.SettingsTab.SticksCurve -> {
+                StickCurveSettingsScreen(
+                    state = state.curveSettingsState,
+                    onAxisSelected = vm::onCurveParamsAxisSelected,
+                    onExpoChange = vm::onExpoChange,
+                    onExpoChangeFinished = vm::onExpoChangeFinished,
+                    onWeightChange = vm::onWeightChange,
+                    onWeightChangeFinished = vm::onWeightChangeFinished
+                )
+            }
+
+            SettingsScreenState.SettingsTab.Throttle -> {
+                ThrottleSettingsScreen(
+                    state = state.throttleSettingsState,
+                    onThrottleCenteredChange = vm::onThrottleCenteredChange,
+                )
+            }
+
+            SettingsScreenState.SettingsTab.About -> AboutSettingsScreen()
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreenLayout(
+    selectedTab: SettingsScreenState.SettingsTab,
+    onTabSelected: (SettingsScreenState.SettingsTab) -> Unit,
+    goBack: () -> Unit,
+    content: @Composable () -> Unit,
+) {
     val focusManager = LocalFocusManager.current
 
     Scaffold(
@@ -84,9 +150,8 @@ fun SettingsScreen(
         ) {
 
             SettingsSidebar(
-                selectedTab = state.selectedTab,
-                onTabSelected = vm::onTabSelected,
-                onGithubClick = { uriHandler.openUri("https://github.com/goldarte/mavlink-joystick") }
+                selectedTab = selectedTab,
+                onTabSelected = onTabSelected,
             )
 
             HorizontalDivider(
@@ -102,58 +167,7 @@ fun SettingsScreen(
                     .fillMaxHeight(),
                 contentAlignment = Alignment.Center,
             ) {
-                when (state.selectedTab) {
-                    SettingsScreenState.SettingsTab.Connection -> {
-                        ConnectionSettingsScreen(
-                            state = state.connectionSettingsState,
-                            onAutodetectCheckboxClicked = vm::onAutodetectCheckboxClicked,
-                            onListenPortChanged = vm::onListenPortChanged,
-                            onHostChanged = vm::onHostChanged,
-                            onTargetPortChanged = vm::onTargetPortChanged,
-                            onDroneSystemIdChanged = vm::onDroneSystemIdChanged,
-                            onDroneComponentIdChanged = vm::onDroneComponentIdChanged,
-                            onSaveClick = vm::onSaveConnectionSettingsClicked,
-                        )
-                    }
-
-                    SettingsScreenState.SettingsTab.SticksSize -> {
-                        StickSizeSettingsScreen(
-                            state = state.stickSizeState,
-                            onLeftStickFactorChanged = vm::onLeftStickFactorChanged,
-                            onLeftStickFactorDragEnded = vm::onLeftStickFactorDragEnded,
-                            onRightStickFactorChanged = vm::onRightStickFactorChanged,
-                            onRightStickFactorDragEnded = vm::onRightStickFactorDragEnded
-                        )
-                    }
-
-                    SettingsScreenState.SettingsTab.SticksAppearance -> {
-                        StickAppearanceSettingsScreen(
-                            state = state.stickAppearanceState,
-                            onShowCircularAreaChange = vm::onShowCircularAreaChange,
-                            onShowSquareAreaChange = vm::onShowSquareAreaChange,
-                            onShowCircleBoundariesChange = vm::onShowCircleBoundariesChange,
-                            onKnobColorChange = vm::onKnobColorChange
-                        )
-                    }
-
-                    SettingsScreenState.SettingsTab.SticksCurve -> {
-                        StickCurveSettingsScreen(
-                            state = state.curveSettingsState,
-                            onAxisSelected = vm::onCurveParamsAxisSelected,
-                            onExpoChange = vm::onExpoChange,
-                            onExpoChangeFinished = vm::onExpoChangeFinished,
-                            onWeightChange = vm::onWeightChange,
-                            onWeightChangeFinished = vm::onWeightChangeFinished
-                        )
-                    }
-
-                    SettingsScreenState.SettingsTab.Throttle -> {
-                        ThrottleSettingsScreen(
-                            state = state.throttleSettingsState,
-                            onThrottleCenteredChange = vm::onThrottleCenteredChange,
-                        )
-                    }
-                }
+                content()
             }
         }
     }
@@ -195,7 +209,6 @@ private fun SettingsToolbar(
 private fun SettingsSidebar(
     selectedTab: SettingsScreenState.SettingsTab,
     onTabSelected: (SettingsScreenState.SettingsTab) -> Unit,
-    onGithubClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -203,6 +216,7 @@ private fun SettingsSidebar(
             .fillMaxHeight()
             .background(SurfaceColor)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .verticalScroll(rememberScrollState())
             .padding(top = 12.dp),
     ) {
 
@@ -260,44 +274,13 @@ private fun SettingsSidebar(
             },
         )
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Text(
-            text = "(c) 2026\nArthur Golubtsov\nEugene Molotkov",
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            color = FooterColor,
-            fontFamily = FontFamily.Monospace,
-            style = MaterialTheme.typography.bodySmall,
+        SidebarItem(
+            title = "ABOUT",
+            selected = selectedTab == SettingsScreenState.SettingsTab.About,
+            onClick = {
+                onTabSelected(SettingsScreenState.SettingsTab.About)
+            },
         )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onGithubClick)
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 4.dp,
-                    bottom = 16.dp,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-
-            Icon(
-                imageVector = Icons.Default.Code,
-                contentDescription = null,
-                tint = FooterColor,
-            )
-
-            Text(
-                text = "Source code",
-                color = FooterColor,
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
     }
 }
 
@@ -324,4 +307,34 @@ private fun SidebarItem(
         fontFamily = FontFamily.Monospace,
         style = MaterialTheme.typography.bodySmall,
     )
+}
+
+@Preview(widthDp = 800, heightDp = 450)
+@Composable
+private fun SettingsScreenPreview() {
+    MaterialTheme {
+        SettingsScreenLayout(
+            selectedTab = SettingsScreenState.SettingsTab.Connection,
+            onTabSelected = {},
+            goBack = {},
+        ) {
+            ConnectionSettingsScreen(
+                state = SettingsScreenState.ConnectionSettingsState(
+                    autoDetect = true,
+                    host = "255.255.255.255",
+                    port = "14550",
+                    listenPort = "14550",
+                    droneSystemId = "1",
+                    droneComponentId = "1",
+                ),
+                onAutodetectCheckboxClicked = {},
+                onListenPortChanged = {},
+                onHostChanged = {},
+                onTargetPortChanged = {},
+                onDroneSystemIdChanged = {},
+                onDroneComponentIdChanged = {},
+                onSaveClick = {},
+            )
+        }
+    }
 }

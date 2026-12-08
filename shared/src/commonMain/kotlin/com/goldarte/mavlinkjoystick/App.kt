@@ -4,9 +4,18 @@
 
 package com.goldarte.mavlinkjoystick
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,6 +35,7 @@ import com.goldarte.mavlinkjoystick.ui.console.compose.MavlinkConsoleScreen
 import com.goldarte.mavlinkjoystick.ui.flight.compose.FlightScreen
 import com.goldarte.mavlinkjoystick.ui.menu.compose.MenuScreen
 import com.goldarte.mavlinkjoystick.ui.settings.compose.SettingsScreen
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -60,7 +70,18 @@ private val config = SavedStateConfiguration {
 
 @Composable
 @Preview
-fun App() {
+fun App() = App(
+    localNetworkAccessGranted = null,
+    onRequestLocalNetworkAccess = {},
+    onOpenAppSettings = {},
+)
+
+@Composable
+internal fun App(
+    localNetworkAccessGranted: StateFlow<Boolean>?,
+    onRequestLocalNetworkAccess: () -> Unit,
+    onOpenAppSettings: () -> Unit,
+) {
     KoinApplication(
         configuration = koinConfiguration(declaration = { modules(sharedModule, platformModule) }),
         content = {
@@ -83,9 +104,26 @@ fun App() {
                 orientation?.let { OrientationLock(it) }
                 val entryProvider: (NavKey) -> NavEntry<NavKey> = entryProvider {
                     entry<Flight> {
-                        FlightScreen(
-                            openMenu = { backStack.add(Menu) }
-                        )
+                        val hasLocalNetworkAccess = localNetworkAccessGranted
+                            ?.collectAsStateWithLifecycle()?.value ?: true
+                        Column {
+                            if (!hasLocalNetworkAccess) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color(0xFF1E1E1E)),
+                                    horizontalArrangement = Arrangement.Center,
+                                ) {
+                                    TextButton(onClick = onRequestLocalNetworkAccess) {
+                                        Text("Allow local network access", color = Color.White)
+                                    }
+                                    TextButton(onClick = onOpenAppSettings) {
+                                        Text("App settings", color = Color.White)
+                                    }
+                                }
+                            }
+                            FlightScreen(openMenu = { backStack.add(Menu) })
+                        }
                     }
                     entry<Menu> {
                         MenuScreen(

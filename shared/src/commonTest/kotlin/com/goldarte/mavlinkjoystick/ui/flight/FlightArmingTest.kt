@@ -6,6 +6,7 @@ import com.goldarte.mavlinkjoystick.mavlink.MAVLINK_HEARTBEAT_TIMEOUT_MS
 import com.goldarte.mavlinkjoystick.mavlink.MavlinkAutopilot
 import com.goldarte.mavlinkjoystick.mavlink.SCREEN_RESET_AFTER_DISCONNECT_TIMEOUT_MS
 import com.goldarte.mavlinkjoystick.mavlink.testAppSettings
+import com.goldarte.mavlinkjoystick.utils.format
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -92,6 +93,7 @@ class FlightArmingTest {
 
     @Test
     fun longDisconnectResetsScreenToAppStartWithoutMovingSticks() = runTest {
+        val expectedVoltage = "${17.4f.format(1)}V"
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
@@ -110,7 +112,7 @@ class FlightArmingTest {
             val leftBefore = vm.uiState.value.leftJoystickState
             val rightBefore = vm.uiState.value.rightJoystickState
             runCurrent()
-            assertEquals("17.4V", vm.uiState.value.batteryVoltage)
+            assertEquals(expectedVoltage, vm.uiState.value.batteryVoltage)
             assertEquals("STABILIZE", vm.uiState.value.flightMode)
             assertEquals("ArduPilot", vm.uiState.value.autopilotName)
             assertEquals(12.5f, vm.uiState.value.rollDeg)
@@ -120,7 +122,7 @@ class FlightArmingTest {
             // seamlessly: the manager reports the lost link but does not disarm.
             manager.publishConnectionLost()
             runCurrent()
-            assertEquals("17.4V", vm.uiState.value.batteryVoltage)
+            assertEquals(expectedVoltage, vm.uiState.value.batteryVoltage)
             assertEquals("STABILIZE", vm.uiState.value.flightMode)
             assertEquals(12.5f, vm.uiState.value.rollDeg)
             assertTrue(vm.uiState.value.armed, "a short dropout must not clear the arm button")
@@ -148,7 +150,7 @@ class FlightArmingTest {
             // included even though the drone reports the same one as before the reset.
             manager.publishLiveTelemetry()
             runCurrent()
-            assertEquals("17.4V", vm.uiState.value.batteryVoltage)
+            assertEquals(expectedVoltage, vm.uiState.value.batteryVoltage)
             assertEquals(12.5f, vm.uiState.value.rollDeg)
             assertEquals("STABILIZE", vm.uiState.value.flightMode)
             assertEquals("ArduPilot", vm.uiState.value.autopilotName)
