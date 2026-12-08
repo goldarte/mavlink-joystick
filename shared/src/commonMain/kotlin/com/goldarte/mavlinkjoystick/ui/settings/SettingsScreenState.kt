@@ -22,6 +22,7 @@ data class SettingsScreenState(
         SticksAppearance,
         SticksCurve,
         Throttle,
+        About,
     }
 
     data class ConnectionSettingsState(

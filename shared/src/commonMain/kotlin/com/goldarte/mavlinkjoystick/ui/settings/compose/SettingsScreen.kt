@@ -7,11 +7,9 @@ package com.goldarte.mavlinkjoystick.ui.settings.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -56,7 +51,6 @@ private val SurfaceColor = Color(0xFF1E1E1E)
 private val DividerColor = Color(0x33FFFFFF)
 private val ActiveColor = Color(0xFFFF5C8D)
 private val InactiveColor = Color(0xFFAAAAAA)
-private val FooterColor = Color(0xFF666666)
 
 @Composable
 fun SettingsScreen(
@@ -64,11 +58,9 @@ fun SettingsScreen(
     vm: SettingsViewModel = koinViewModel()
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
     SettingsScreenLayout(
         selectedTab = state.selectedTab,
         onTabSelected = vm::onTabSelected,
-        onGithubClick = { uriHandler.openUri("https://github.com/goldarte/mavlink-joystick") },
         goBack = goBack,
     ) {
         when (state.selectedTab) {
@@ -122,6 +114,8 @@ fun SettingsScreen(
                     onThrottleCenteredChange = vm::onThrottleCenteredChange,
                 )
             }
+
+            SettingsScreenState.SettingsTab.About -> AboutSettingsScreen()
         }
     }
 }
@@ -130,7 +124,6 @@ fun SettingsScreen(
 private fun SettingsScreenLayout(
     selectedTab: SettingsScreenState.SettingsTab,
     onTabSelected: (SettingsScreenState.SettingsTab) -> Unit,
-    onGithubClick: () -> Unit,
     goBack: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -159,7 +152,6 @@ private fun SettingsScreenLayout(
             SettingsSidebar(
                 selectedTab = selectedTab,
                 onTabSelected = onTabSelected,
-                onGithubClick = onGithubClick,
             )
 
             HorizontalDivider(
@@ -217,10 +209,7 @@ private fun SettingsToolbar(
 private fun SettingsSidebar(
     selectedTab: SettingsScreenState.SettingsTab,
     onTabSelected: (SettingsScreenState.SettingsTab) -> Unit,
-    onGithubClick: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
-
     Column(
         modifier = Modifier
             .width(180.dp)
@@ -285,69 +274,13 @@ private fun SettingsSidebar(
             },
         )
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    uriHandler.openUri("https://goldarte.github.io/mavlink-joystick/privacy.html")
-                }
-                .padding(horizontal = 16.dp)
-                .padding(top = 16.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Default.PrivacyTip,
-                contentDescription = null,
-                tint = FooterColor,
-            )
-            Text(
-                text = "Privacy Policy",
-                color = FooterColor,
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onGithubClick)
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 4.dp,
-                    bottom = 10.dp,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-
-            Icon(
-                imageVector = Icons.Default.Code,
-                contentDescription = null,
-                tint = FooterColor,
-            )
-
-            Text(
-                text = "Source code",
-                color = FooterColor,
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-
-        Text(
-            text = "(c) 2026\nArthur Golubtsov\nEugene Molotkov",
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            color = FooterColor,
-            fontFamily = FontFamily.Monospace,
-            style = MaterialTheme.typography.bodySmall,
+        SidebarItem(
+            title = "ABOUT",
+            selected = selectedTab == SettingsScreenState.SettingsTab.About,
+            onClick = {
+                onTabSelected(SettingsScreenState.SettingsTab.About)
+            },
         )
-
     }
 }
 
@@ -383,7 +316,6 @@ private fun SettingsScreenPreview() {
         SettingsScreenLayout(
             selectedTab = SettingsScreenState.SettingsTab.Connection,
             onTabSelected = {},
-            onGithubClick = {},
             goBack = {},
         ) {
             ConnectionSettingsScreen(
